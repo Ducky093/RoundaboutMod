@@ -4234,6 +4234,11 @@
   "text.roundabout.century_stances.redstone_stance": "Redstone Stance",
   "text.roundabout.century_stances.ground_stance": "Ground Stance",
 
+  "text.roundabout.november_rain.no_rain": "No Rain",
+  "text.roundabout.november_rain.heavy_rain": "Heavy Rain",
+  "text.roundabout.november_rain.piercing_rain": "Piercing Rain",
+  "text.roundabout.november_rain.shattering_rain": "Shattering Rain",
+
   "text.roundabout.pearl_jam.palm_read_hunger": "%1$s hunger: %2$s/20",
   "text.roundabout.pearl_jam.cure_lore": "Cures %1$s",
   "text.roundabout.pearl_jam.add_lore": "Adds %1$s",
