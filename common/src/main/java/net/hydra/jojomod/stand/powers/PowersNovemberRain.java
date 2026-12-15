@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 public class PowersNovemberRain extends NewDashPreset {
     private int rainMode = 1;
     public boolean isNovemberRainSummoned = false;
+    
     public PowersNovemberRain(LivingEntity self) {
         super(self);
     }
@@ -19,6 +20,7 @@ public class PowersNovemberRain extends NewDashPreset {
     public boolean canSummonStandAsEntity(){
         return false;
     }
+    public int storedRainCount = 0
     @Override
     public boolean rendersPlayer(){
         return true;
@@ -87,9 +89,23 @@ public class PowersNovemberRain extends NewDashPreset {
             if (!isClient()){((ServerPlayer) this.self).displayClientMessage(Component.translatable("text.roundabout.november_rain.no_rain").withStyle(ChatFormatting.AQUA), true);}
         }
     }
-    public void summonNovemberRain() {}
-    public void rainStoreClient(){}
-    public void rainReleaseClient(){}
+    public void summonNovemberRain() {
+        if (isNovemberRainSummoned === true){
+            isNovemberRainSummoned = false 
+        }else if (isNovemberRainSummoned === false){
+            isNovemberRainSummoned = false
+        }
+    }
+    public void rainStoreClient(){
+        if (storedRainCount > 10){
+            
+        }else{
+            StoredRainCount + 1
+        }
+    }
+    public void rainReleaseClient(){
+        storedRainCount = 0
+    }
 
 
 }
