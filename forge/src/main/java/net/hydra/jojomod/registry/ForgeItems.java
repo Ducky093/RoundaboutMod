@@ -662,7 +662,8 @@ public class ForgeItems {
     public static final RegistryObject<Item> STAND_DISC_KING_NOTHING = addToWIPTab(ITEMS.register("king_nothing_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingNothing(null))));
 
-
+    public static final RegistryObject<Item> STAND_DISC_NOVEMBER_RAIN = addToWIPTab(ITEMS.register("november_rain_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersNovemberRain(null))));
 
     public static final RegistryObject<Item> SNUBNOSE_REVOLVER = addToTab(ITEMS.register("snubnose_revolver",
             () -> new SnubnoseRevolverItem(new Item.Properties().stacksTo(1))
