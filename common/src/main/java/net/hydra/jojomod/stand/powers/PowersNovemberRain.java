@@ -8,22 +8,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 public class PowersNovemberRain extends NewDashPreset {
-    private int rainMode = 1;
+    // variables
+    public int novRainMode = 1;
     public boolean isNovemberRainSummoned = false;
-    
+        public int storedRainCount = 0
     public PowersNovemberRain(LivingEntity self) {
         super(self);
     }
+    // wip stuff
     @Override public boolean isWip(){return true;}
     @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.YELLOW);}
     @Override public Component ifWipListDev(){ return Component.literal("A Trans-fem duck").withStyle(ChatFormatting.AQUA);}
+  
     public boolean canSummonStandAsEntity(){
         return false;
-    }
-    public int storedRainCount = 0
-    @Override
-    public boolean rendersPlayer(){
-        return true;
     }
         @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
@@ -41,7 +39,7 @@ public class PowersNovemberRain extends NewDashPreset {
                 setSkillIcon(context, x, y, 1, StandIcons.REDSTONE_STANCE, PowerIndex.SKILL_1);
             }
         }
-        if (!invincibleState){
+        if (!isNovemberRainSummoned){
             setSkillIcon(context,x,y,2, StandIcons.TOGGLE_INVINCIBILITY, PowerIndex.SKILL_2);
         } else{
             setSkillIcon(context,x,y,2, StandIcons.DETOGGLE_INVINCIBILITY, PowerIndex.SKILL_2);
@@ -74,27 +72,25 @@ public class PowersNovemberRain extends NewDashPreset {
     }
     // Changes what rain mode you have selected
     public void rainModeSwap(){
-        if (rainMode == 1){
-            rainMode = 2;
+        if (novRainMode == 1){
+            novRainMode = 2;
             if (!isClient()){((ServerPlayer) this.self).displayClientMessage(Component.translatable("text.roundabout.november_rain.heavy_rain").withStyle(ChatFormatting.AQUA), true);}
-        }else if (rainMode == 2){
-            rainMode = 3;
+        }else if (novRainMode == 2){
+            novRainMode = 3;
             if (!isClient()){((ServerPlayer) this.self).displayClientMessage(Component.translatable("text.roundabout.november_rain.piercing_rain").withStyle(ChatFormatting.AQUA), true);}
-        }else if (rainMode == 3){
-            rainMode = 4;
+        }else if (novRainMode == 3){
+            novRainMode = 4;
             if (!isClient()){((ServerPlayer) this.self).displayClientMessage(Component.translatable("text.roundabout.november_rain.shattering_rain").withStyle(ChatFormatting.AQUA), true);}
         }
-        else if (rainMode == 4){
-            rainMode = 1;
+        else if (novRainMode == 4){
+            novRainMode = 1;
             if (!isClient()){((ServerPlayer) this.self).displayClientMessage(Component.translatable("text.roundabout.november_rain.no_rain").withStyle(ChatFormatting.AQUA), true);}
         }
     }
     public void summonNovemberRain() {
         if (isNovemberRainSummoned === true){
             isNovemberRainSummoned = false 
-        }else if (isNovemberRainSummoned === false){
-            isNovemberRainSummoned = false
-        }
+        }else {isNovemberRainSummoned = true}
     }
     public void rainStoreClient(){
         if (storedRainCount > 10){
