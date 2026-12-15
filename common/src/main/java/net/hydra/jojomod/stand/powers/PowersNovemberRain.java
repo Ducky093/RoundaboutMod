@@ -103,5 +103,18 @@ public class PowersNovemberRain extends NewDashPreset {
         storedRainCount = 0
     }
 
-
+    public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
+        List<AbilityIconInstance> $$1 = com.google.common.collect.Lists.newArrayList();
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 80, 0, "ability.roundabout.nov_rain_swap_rain_mode",
+                "instruction.roundabout.press_skill", StandIcons.SWITCH_STANCE, 1, level, bypass));
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 99, 0, "ability.roundabout.nov_rain_rain_store",
+                "instruction.roundabout.press_skill_crouch", StandIcons.GROUND_STANCE,2,level,bypass));
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 20, topPos + 118, 0, "ability.roundabout.nov_rain_rain_release",
+                "instruction.roundabout.press_skill_crouch", StandIcons.NEUTRAL_STANCE,3,level,bypass));
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 99, 0, "ability.roundabout.nov_rain_summon",
+                "instruction.roundabout.press_skill", StandIcons.TOGGLE_INVINCIBILITY,2,level,bypass));
+        $$1.add(drawSingleGUIIcon(context, 18, leftPos + 39, topPos + 80, 0, "ability.roundabout.dodge",
+                "instruction.roundabout.press_skill", StandIcons.DODGE,3,level,bypass));
+        return $$1;
+    }
 }
