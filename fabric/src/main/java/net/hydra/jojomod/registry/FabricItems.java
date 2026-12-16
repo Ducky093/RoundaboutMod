@@ -230,7 +230,7 @@ public class FabricItems {
     public static Item CREATIVE_STAND_DISC_GER = registerItem("creative_gold_experience_requiem_disc",
             new CreativeStandDiscItem(new Item.Properties().stacksTo(1), new PowersGER(null)));
     public static final Item STAND_DISC_NOVEMBER_RAIN = registerItem("november_rain_disc",
-            new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersNovemberRain(null)));
+            new StandDiscItem(new Item.Properties().stacksTo(1), new PowersNovemberRain(null)));
  /*   public static Item STAND_DISC_CREAM = registerItem("cream_disc",
             new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCream(null)));
     public static Item MAX_STAND_DISC_CREAM = registerItem("max_cream_disc",
