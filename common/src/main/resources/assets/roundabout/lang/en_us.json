@@ -210,6 +210,7 @@
   "item.roundabout.max_anubis_disc": "Stand Disc+",
   "item.roundabout.max_tusk_disc": "Stand Disc+",
   "item.roundabout.mandom_disc": "Stand Disc",
+  "item.roundabout.november_rain_disc": "Stand Disc"
   "item.roundabout.walking_heart_disc": "Stand Disc",
   "item.roundabout.king_crimson_disc": "Stand Disc",
   "item.roundabout.max_king_crimson_disc": "Stand Disc+",
@@ -301,6 +302,7 @@
   "item.roundabout.king_crimson_disc.desc": "King Crimson",
   "item.roundabout.whitesnake_disc.desc": "Whitesnake",
   "item.roundabout.king_nothing_disc.desc": "King Nothing",
+    "item.roundabout.november_rain_disc.desc": "November Rain"
   "item.roundabout.none_disc.desc": "None",
 
   "item.roundabout.memory_disc": "Memory Disc",
@@ -2579,6 +2581,15 @@
   "ability.roundabout.ratt_mining": "Melt Lock",
   "ability.roundabout.ratt_mining.desc": "Locks Ratt to the block you are facing, causing it to automatically shoot in that direction indefinitely. In this mode, if griefing is enabled, it can melt blocks, making it gradually drill a hole.",
 
+  "ability.roundabout.nov_rain_swap_rain_mode": "Rain Mode Swap"
+  "ability.roundabout.nov_rain_swap_rain_mode.desc": "Swaps what rain mode you have selected the default is no rain"
+  "ability.roundabout.nov_rain_summon": "November Rain Summon"
+  "ability.roundabout.nov_rain_summon.desc": "Summons November Rain and after a half a second it produces rain if you have a rain mode selected"
+  "ability.roundabout.nov_rain_rain_store":"Rain Store"
+  "ability.roundabout.nov_rain_rain_store.desc":"Stores rain midair to later be released"
+  "ability.roundabout.nov_rain_rain_release":"Rain Release"
+  "ability.roundabout.nov_rain_rain_release.desc":"Release the rain that has been stored"
+  
   "ability.roundabout.ctr_passives": "We Believed We'd C. T. R.",
   "ability.roundabout.ctr_passives.desc": "Catch The Rainbow's abilities can only be used in the rain. While in the rain, you gain a speed boost, a jump boost and you become immune to fall damage.",
   "ability.roundabout.ctr_rain_platform": "Rain Walk",
