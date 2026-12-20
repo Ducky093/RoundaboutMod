@@ -1,17 +1,23 @@
 package net.hydra.jojomod.stand.powers;
 
+import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.index.PowerIndex;
 import net.hydra.jojomod.stand.powers.elements.PowerContext;
 import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+
+import java.util.List;
 
 public class PowersNovemberRain extends NewDashPreset {
     // variables
     public int novRainMode = 1;
     public boolean isNovemberRainSummoned = false;
-        public int storedRainCount = 0
+        public int storedRainCount = 0;
     public PowersNovemberRain(LivingEntity self) {
         super(self);
     }
@@ -19,13 +25,13 @@ public class PowersNovemberRain extends NewDashPreset {
     @Override public boolean isWip(){return true;}
     @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.YELLOW);}
     @Override public Component ifWipListDev(){ return Component.literal("A Trans-fem duck").withStyle(ChatFormatting.AQUA);}
-  
+
+    @Override
     public boolean canSummonStandAsEntity(){
         return false;
     }
-        @Override
     public void renderIcons(GuiGraphics context, int x, int y) {
-        switch (rainmode) {
+        switch (novRainMode) {
             case 1 ->{
                 setSkillIcon(context, x, y, 1, StandIcons.GROUND_STANCE, PowerIndex.SKILL_1);
             }
@@ -88,19 +94,16 @@ public class PowersNovemberRain extends NewDashPreset {
         }
     }
     public void summonNovemberRain() {
-        if (isNovemberRainSummoned === true){
-            isNovemberRainSummoned = false 
-        }else {isNovemberRainSummoned = true}
+        if (isNovemberRainSummoned == true){
+            isNovemberRainSummoned = false ;
+        }else {isNovemberRainSummoned = true;}
     }
     public void rainStoreClient(){
         if (storedRainCount > 10){
-            
-        }else{
-            StoredRainCount + 1
         }
     }
     public void rainReleaseClient(){
-        storedRainCount = 0
+        storedRainCount = 0;
     }
 
     public List<AbilityIconInstance> drawGUIIcons(GuiGraphics context, float delta, int mouseX, int mouseY, int leftPos, int topPos, byte level, boolean bypass) {
