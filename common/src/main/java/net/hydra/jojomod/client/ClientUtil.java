@@ -30,10 +30,7 @@ import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
 import net.hydra.jojomod.entity.substand.SeperatedLegsEntity;
 import net.hydra.jojomod.entity.visages.CloneEntity;
-import net.hydra.jojomod.event.ModEffects;
-import net.hydra.jojomod.event.ModParticles;
-import net.hydra.jojomod.event.SpinData;
-import net.hydra.jojomod.event.VampireData;
+import net.hydra.jojomod.event.*;
 import net.hydra.jojomod.event.index.*;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.fates.FatePowers;
@@ -155,6 +152,7 @@ public class ClientUtil {
     public static boolean isUsingTimeErase = false;
     public static void tickClientUtilStuff(){
         clientTicker++;
+        OzonBabyPhantom.tick();
         if (skinTicker < 10){
             skinTicker++;
         }
@@ -1194,7 +1192,16 @@ public class ClientUtil {
                         }
                     }
                 }
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.OzonBabyPhantom.value)) {
+                    boolean active = (boolean) vargs[0];
+                    BlockPos pos = (BlockPos) vargs[1];
 
+                    if (active) {
+                        OzonBabyPhantom.setHousePos(pos);
+                    } else {
+                        OzonBabyPhantom.clear();
+                    }
+                }
                 else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value)) {
                     BlockPos pos = (BlockPos) vargs[0];
                     BlockPos pos2 = (BlockPos) vargs[1];
@@ -1248,6 +1255,10 @@ public class ClientUtil {
                         }
                     }
                     sdata.activePath = (byte) vargs[10];
+                }
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.UpdateHallowedData.value)) {
+                    HallowedData hdata = ((IPlayerEntity) player).rdbt$getHallowedData();
+                    hdata.corpsePartsMask = (int) vargs[0];
                 }
                 // theoretical deregister dynamic worlds packet
                 // String name = buf.readUtf();
@@ -1954,6 +1965,9 @@ public class ClientUtil {
 
     public static void openPlunderScreen(){
         Minecraft.getInstance().setScreen(new PlunderScreen());
+    }
+    public static void openMinion(){
+        Minecraft.getInstance().setScreen(new D4CMinionScreen());
     }
     public static void openPowerSwitchScreen(){
         Minecraft.getInstance().setScreen(new PowerSwitcherScreen());

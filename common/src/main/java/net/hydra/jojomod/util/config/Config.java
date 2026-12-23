@@ -88,6 +88,8 @@ public class Config implements Cloneable {
     @NestedOption(group = "modded")
     public AutumnLeavesSettings AutumnLeavesSettings;
     @NestedOption(group = "modded")
+    public OzonBabySettings OzonBabySettings;
+    @NestedOption(group = "modded")
     public LyinEyesSettings lyinEyesSettings;
     @NestedOption(group = "modded")
     public ManhattanTransferSettings manhattanTransferSettings;
@@ -916,7 +918,7 @@ public class Config implements Cloneable {
         public Integer StrangleCooldown;
         @IntOption(group = "inherit", value = 80, min = 0, max = 72000)
         public Integer PodThrowCooldown;
-        @IntOption(group = "inherit", value = 200, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 60, min = 0, max = 72000)
         public Integer SalimoCooldown;
         @BooleanOption(group = "inherit", value = false)
         public Boolean ThirdPunchCapsuleBreak;
@@ -940,6 +942,16 @@ public class Config implements Cloneable {
         @IntOption(group = "inherit", value = 10, min = 0, max = 72000)
         public Integer CooldownAfterCombo;
 
+    }
+    public static class OzonBabySettings {
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean enableOzonBaby;
+        @IntOption(group = "inherit", value = 100, min = 0, max = 72000)
+        public Integer PressureRadius;
+        @IntOption(group = "inherit", value = 2, min = 0, max = 72000)
+        public Integer PressureIncreaseRate;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean BarrelsImplode;
     }
     public static class LyinEyesSettings {
         @BooleanOption(group = "inherit", value = true)
@@ -1319,7 +1331,7 @@ public class Config implements Cloneable {
         public Boolean enableD4c;
         @IntOption(group = "inherit", value = 1, min = 0, max = 3)
         public Integer dropMode;
-        @IntOption(group = "inherit", value = 10, min = 0, max = 72000)
+        @IntOption(group = "inherit", value = 7, min = 0, max = 72000)
         public Integer cloneLimit;
         @FloatOption(group = "inherit", value = 0.05F, min = 0.0F, max = 1.0F)
         public Float chanceForFatClone;
@@ -1794,6 +1806,8 @@ public class Config implements Cloneable {
         public Boolean enableCatchTheRainbow;
         @BooleanOption(group = "inherit", value = false)
         public Boolean catchTheRainbowCanAlwaysUse;
+        @BooleanOption(group = "inherit", value = true)
+        public Boolean catchTheRainbowEatingCancelsRainWalk;
         @IntOption(group = "inherit", value = 1000, min = 0, max = 72000)
         public Integer catchTheRainbowLifeClutchCooldown;
         @IntOption(group = "inherit", value = 300, min = 0, max = 72000)

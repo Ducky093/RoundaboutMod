@@ -125,10 +125,15 @@ public class PowersD4C extends NewPunchingStand {
     public static final byte D4C_CLONE = 114;
 
 
+    public static final byte WANDER = 0;
     public static final byte FARMING = 1;
     public static final byte BUILDING = 2;
     public static final byte MINING = 3;
-    public static final byte HUNTING = 4;
+    public static final byte HUNTING_ANIMALS = 4;
+    public static final byte HUNTING_MONSTERS = 5;
+    public static final byte HUNTING_PLAYERS = 6;
+    public static final byte IDLE = 7;
+    public static final byte FOLLOW = 8;
 
     @Override
     public float getSoundPitchFromByte(byte soundChoice){
@@ -615,6 +620,21 @@ public class PowersD4C extends NewPunchingStand {
             selectedClones.remove(d4CClone);
         }
         return selectedClones;
+    }
+
+    //clear nearby clones on death for pvp cleanup but not ones doing tasks cuz that would suck
+    @Override
+    public void onDeath(Entity entity, DamageSource source) {
+        List<D4CCloneEntity> lev = self.level().getNearbyEntities(D4CCloneEntity.class, HURT_BY_TARGETING, self, self.getBoundingBox().inflate(40));
+        if (!lev.isEmpty()) {
+            for (D4CCloneEntity target : lev)
+                if (target.getSafeCopy() && target.getPlayerUUID().isPresent() && target.getPlayerUUID().get().equals(self.getUUID())) {
+                    if (storedTask == MINING || storedTask == BUILDING || storedTask == FARMING){
+                        return;
+                    }
+                    target.peaceOut();
+                }
+        }
     }
 
     @Override
@@ -1282,7 +1302,7 @@ public class PowersD4C extends NewPunchingStand {
         if (Math.random() < ClientNetworking.getAppropriateConfig().d4cSettings.chanceForFatClone){
            copy.roundabout$setWidthFactor((byte) (Math.random() * 10 + 1));
         }
-        ((IMob)copy).roundabout$setFate(((IPlayerEntity)original).roundabout$getFate());
+        copy.setFate(((IPlayerEntity)original).roundabout$getFate());
         copy.setItemSlot(EquipmentSlot.HEAD, original.getItemBySlot(EquipmentSlot.HEAD).copy());
         copy.setItemSlot(EquipmentSlot.CHEST, original.getItemBySlot(EquipmentSlot.CHEST).copy());
         copy.setItemSlot(EquipmentSlot.LEGS, original.getItemBySlot(EquipmentSlot.LEGS).copy());
@@ -1703,7 +1723,7 @@ public class PowersD4C extends NewPunchingStand {
                                 cloneNum++;
                             }
                     }
-                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*20));
+                    setCooldown(PowerIndex.SKILL_2, 40 + (cloneNum*40));
                     Vector3f color = new Vector3f(0.97F, 1F, 0.3F);
                     MainUtil.sendParticlesIfPossible(self, self.level(),
                             new DustParticleOptions(
@@ -1909,9 +1929,20 @@ public class PowersD4C extends NewPunchingStand {
     public byte storedTask = 0;
 
     public boolean sendTaskToServer(byte tas){
-        if (altStartBlockPos != null && altEndBlockPos != null && selectedClones != null
+        boolean needsZone = (tas == MINING || tas == FARMING || tas == BUILDING || tas == HUNTING_MONSTERS ||
+                tas == HUNTING_ANIMALS || tas == HUNTING_PLAYERS);
+        if (needsZone && (altStartBlockPos == null || altEndBlockPos == null)){
+            //mesage
+            if (self instanceof Player pp){
+                pp.displayClientMessage(Component.translatable("text.roundabout.d4c.reject").withStyle(ChatFormatting.RED), true);
+            }
+            return false;
+        }
+        if ( selectedClones != null
         && !selectedClones.isEmpty()) {
-            C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            if (needsZone) {
+                C2SPacketUtil.d4cTaskDefine(altStartBlockPos, altEndBlockPos, tas);
+            }
             for (D4CCloneEntity value : selectedClones) {
                 C2SPacketUtil.intToServerPacket(PacketDataIndex.D4C_ORDER_MINION,
                         value.getId());
@@ -1933,8 +1964,9 @@ public class PowersD4C extends NewPunchingStand {
     }
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
         if ((MainUtil.getIsGamemodeApproriateForGrief(self) &&
-                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims) || storedTask == 0
-        || storedTask == HUNTING) {
+                !ClientNetworking.getAppropriateConfig().griefSettings.doExtraGriefChecksForClaims)
+        || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
+            ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
             d4CCloneEntity.altStartBlockPos = altStartBlockPos;
             d4CCloneEntity.altEndBlockPos = altEndBlockPos;
@@ -2032,7 +2064,7 @@ public class PowersD4C extends NewPunchingStand {
     public void worldMergingClient(){
 
         if (isInSelectionMode){
-            sendTaskToServer(MINING);
+            ClientUtil.openMinion();
             return;
         }
         if (PowerTypes.isInD4CWorld(self)){

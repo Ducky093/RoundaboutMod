@@ -56,8 +56,16 @@ public interface StandUser {
     void roundabout$updateStandOutPosition(FollowingStandEntity passenger);
     void roundabout$setHeat(int e);
     int roundabout$getHeat();
+    int roundabout$getPressure();
+    void roundabout$setPressure(int pressure);
     void roundabout$setExplosionInflation(int e);
     int roundabout$getExplosionInflation();
+
+    int roundabout$getBalloonLevel();
+    void roundabout$setBalloonLevel(int level);
+
+    boolean roundabout$getBalloonFloating();
+    void roundabout$setBalloonFloating(boolean bool);
 
     
     int roundabout$increaseAirSupply(int $$0);
@@ -335,9 +343,6 @@ public interface StandUser {
     byte roundabout$getLocacacaCurse();
 
     /**Slack Babbath*/
-    void roundabout$setGrabbedSoul(boolean grabbedSoul);
-    boolean roundabout$getGrabbedSoul();
-
     void roundabout$setGrabberSabbath(int grabbedSoul);
     int roundabout$getGrabberSabbath();
 
@@ -461,6 +466,7 @@ public interface StandUser {
     /** catch the rainbow **/
     boolean roundabout$getIsRainWalking();
     void roundabout$setIsRainWalking(boolean bool);
+    boolean roundabout$eatingRainWalkCancel();
 
     void roundabout$setInfiniteSpinPoint(Vec3 v);
 

@@ -12,23 +12,24 @@ import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
 import net.hydra.jojomod.entity.stand.WhitesnakeEntity;
 import net.hydra.jojomod.event.index.FateTypes;
+import net.hydra.jojomod.event.index.PowerTypes;
 import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.event.powers.visagedata.VisageData;
 import net.hydra.jojomod.item.MaskItem;
 import net.hydra.jojomod.stand.powers.PowersDiverDown;
 import net.hydra.jojomod.util.HeatUtil;
+import net.hydra.jojomod.util.InflationUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -111,6 +112,21 @@ public class CloneEntity extends PathfinderMob {
         }
 
         return super.getDisplayName();
+    }
+    public void resetGoals(){
+
+    }
+    public void setFate(byte fate){
+        ((IMob)this).roundabout$setFate(fate);
+        if (FateTypes.takesSunlightDamage(this)) {
+            this.goalSelector.removeAllGoals(goal -> true);
+            resetGoals();
+            this.goalSelector.addGoal(2, new RestrictSunGoal(this));
+            this.goalSelector.addGoal(3, new FleeSunGoal(this, (double) 1.0F));
+        } else {
+            this.goalSelector.removeAllGoals(goal -> true);
+            resetGoals();
+        }
     }
 
     public boolean turned = false;
@@ -359,6 +375,7 @@ public class CloneEntity extends PathfinderMob {
                 thisUser.roundabout$getRemainingFireTicks());
         activeCloneUser.roundabout$setBubbleEncased(thisUser.roundabout$getBubbleEncased());
         HeatUtil.setHeat(this,HeatUtil.getHeat(self));
+        InflationUtil.setBalloon(this, InflationUtil.getBalloonsLevelScale(self));
         activeCloneUser.roundabout$setLocacacaCurse(thisUser.roundabout$getLocacacaCurse());
         activeCloneUser.roundabout$setGasolineTime(thisUser.roundabout$getGasolineTime());
         activeCloneUser.roundabout$setLeapTicks(thisUser.roundabout$getLeapTicks());

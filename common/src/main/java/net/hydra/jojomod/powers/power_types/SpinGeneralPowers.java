@@ -14,6 +14,7 @@ import net.hydra.jojomod.entity.SpinDashVibrationEntity;
 import net.hydra.jojomod.entity.UnburnableProjectile;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.event.AbilityIconInstance;
+import net.hydra.jojomod.event.ModEffects;
 import net.hydra.jojomod.event.ModParticles;
 import net.hydra.jojomod.event.SpinData;
 import net.hydra.jojomod.event.index.*;
@@ -21,6 +22,7 @@ import net.hydra.jojomod.event.powers.*;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.item.SteelBallItem;
 import net.hydra.jojomod.item.WreckingBallItem;
+import net.hydra.jojomod.menu.SpinSteelBallMakerMenu;
 import net.hydra.jojomod.powers.GeneralPowers;
 import net.hydra.jojomod.powers.power_types.spin.SpinThrowRegistry;
 import net.hydra.jojomod.sound.ModSounds;
@@ -51,6 +53,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -92,7 +95,8 @@ public class SpinGeneralPowers extends GeneralPowers {
             THROW_CONFIG = 65,
             BACKFLIP = 66,
             SPIN_HARDENING = 67,
-            SET_GOLDEN_RATIO = 68;
+            SET_GOLDEN_RATIO = 68,
+            STEEL_BALL_MAKER = 69;
 
     // steel ball throw types
     // for the purposes of wrecking ball, STRAIGHT is the surface throw, BOOMERANG is mob throw, SPIRAL is minigun throw
@@ -161,6 +165,9 @@ public class SpinGeneralPowers extends GeneralPowers {
 
     // for golden ratio
     private boolean goldenRatioActive = false;
+    private static final int RATIO_AUTO_CHARGE_REQ = 80; // 4 seconds
+    private int autoChargeTicks = 0;
+    private int prevAutoChargeTicks = 0;
 
     // for paths icons
     private static final int PATH_START_X = 80;
@@ -321,6 +328,27 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         syncSpinDashGlobalCooldown();
 
+        // auto golden ratio charge
+        // TODO: add the level lock here for auto spin
+        if (!this.self.level().isClientSide() || isPacketPlayer()) {
+            this.prevAutoChargeTicks = this.autoChargeTicks;
+            if (this.isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                if (!this.self.hasEffect(ModEffects.BLEED)) {
+                    if (this.autoChargeTicks < RATIO_AUTO_CHARGE_REQ) {
+                        this.autoChargeTicks++;
+                    } else if (!this.self.level().isClientSide()) {
+                        this.goldenRatioActive = true;
+                    }
+                } else if (!this.goldenRatioActive) {
+                    this.autoChargeTicks = 0;
+                    this.prevAutoChargeTicks = 0;
+                }
+            } else {
+                this.autoChargeTicks = 0;
+                this.prevAutoChargeTicks = 0;
+            }
+        }
+
         // server ticks
         if (!this.self.level().isClientSide() && this.self.level() instanceof ServerLevel serverLevel) {
             // for golden ratio
@@ -347,6 +375,23 @@ public class SpinGeneralPowers extends GeneralPowers {
                 if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
                     GoldenRatioClient.tick(player);
                     syncGoldenRatioClient(GoldenRatioClient.hasScannedEntity());
+                } else {
+                    GoldenRatioClient.clear();
+                    syncGoldenRatioClient(false);
+                }
+            }
+            // auto charge
+            if (isPacketPlayer() && this.self instanceof Player player) {
+                if (isBallSpinning() && !isHoldingWreckingBallSpecifically()) {
+                    GoldenRatioClient.tick(player);
+                    boolean autoCharged = this.autoChargeTicks >= RATIO_AUTO_CHARGE_REQ;
+                    syncGoldenRatioClient(GoldenRatioClient.hasScannedEntity() || autoCharged);
+                    GoldenRatioClient.setAutoChargeState(
+                            this.prevAutoChargeTicks,
+                            this.autoChargeTicks,
+                            RATIO_AUTO_CHARGE_REQ,
+                            this.goldenRatioActive
+                    );
                 } else {
                     GoldenRatioClient.clear();
                     syncGoldenRatioClient(false);
@@ -400,19 +445,19 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (isBallSpinning()) {
             switch (context) {
                 // z (straight throw)
-                case SKILL_1_NORMAL -> {
+                case SKILL_1_NORMAL, SKILL_1_CROUCH -> {
                     selectThrowTypeClient(THROW_STRAIGHT);
                 }
                 // x (boomerang throw)
-                case SKILL_2_NORMAL -> {
+                case SKILL_2_NORMAL, SKILL_2_CROUCH -> {
                     selectThrowTypeClient(THROW_BOOMERANG);
                 }
                 // c (spiral throw)
-                case SKILL_3_NORMAL -> {
+                case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
                     selectThrowTypeClient(THROW_SPIRAL);
                 }
                 // menu config thing
-                case SKILL_4_NORMAL -> {
+                case SKILL_4_NORMAL, SKILL_4_CROUCH -> {
                     tryOpenThrowSelect();
                 }
             }
@@ -450,6 +495,10 @@ public class SpinGeneralPowers extends GeneralPowers {
                 // backflip
                 case SKILL_3_CROUCH -> {
                     tryBackflipClient();
+                }
+                // steel ball maker
+                case SKILL_4_NORMAL -> {
+                    tryOpenSteelBallMaker();
                 }
                 // air lens
                 case SKILL_4_CROUCH -> {
@@ -527,6 +576,9 @@ public class SpinGeneralPowers extends GeneralPowers {
         if (move == SPIN_HARDENING) {
             return executeSpinHardening();
         }
+        if (move == STEEL_BALL_MAKER) {
+            return openSteelBallMakerServer();
+        }
         return super.setPowerOther(move, lastMove);
     }
 
@@ -571,6 +623,26 @@ public class SpinGeneralPowers extends GeneralPowers {
         }
         return super.inputSpeedModifiers(basis);
     }
+
+    // steel ball creation menu start
+
+    private void tryOpenSteelBallMaker() {
+        ((StandUser) this.getSelf()).roundabout$tryPower(STEEL_BALL_MAKER, true);
+        tryPowerPacket(STEEL_BALL_MAKER);
+    }
+
+    private boolean openSteelBallMakerServer() {
+        if (this.getSelf() instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(new SimpleMenuProvider(
+                    (containerId, playerInventory, p) -> new SpinSteelBallMakerMenu(containerId, playerInventory),
+                    Component.translatable("container.roundabout.steel_ball_maker")
+            ));
+            return true;
+        }
+        return false;
+    }
+
+    // steel ball creation menu end
 
     // golden ratio start
 
