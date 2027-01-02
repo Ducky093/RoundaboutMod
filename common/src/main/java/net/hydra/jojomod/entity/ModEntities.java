@@ -56,6 +56,7 @@ public class ModEntities {
     public static EntityType<D4CEntity> D4C_OLD;
     public static EntityType<D4CEntity> D4C_OLDER;
     public static EntityType<D4CEntity> D4C_ULTIMATE;
+    public static EntityType<DG13Entity> D4C_DG13;
     public static EntityType<KingCrimsonEntity> KING_CRIMSON;
     public static EntityType<ReaperKingCrimsonEntity> KING_CRIMSON_REAPER;
     public static EntityType<StarPlatinumEntity> STAR_PLATINUM;
@@ -83,6 +84,7 @@ public class ModEntities {
     public static EntityType<SoftAndWetEntity> SOFT_AND_WET_DEBUT;
     public static EntityType<SoftAndWetEntity> SOFT_AND_WET_KILLER_QUEEN;
     public static EntityType<KillerQueenEntity> KILLER_QUEEN;
+    public static EntityType<MadeInHeavenEntity> MADE_IN_HEAVEN;
     public static EntityType<JumpinJackFlashEntity> JUMPIN_JACK_FLASH;
     public static EntityType<BlockBombEntity> BLOCK_BOMB;
     public static EntityType<SheerHeartAttackEntity> SHEER_HEART_ATTACK;

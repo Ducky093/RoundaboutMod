@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -83,29 +84,6 @@ public class SlimeBallPuddleBlock extends SlimeBlock {
     public boolean propagatesSkylightDown(BlockState $$0, BlockGetter $$1, BlockPos $$2) {
         return true;
     }
-    @Override
-    public void fallOn(Level $$0, BlockState $$1, BlockPos $$2, Entity $$3, float $$4) {
-        $$3.causeFallDamage(0, 0.0F, $$0.damageSources().fall());
-    }
-
-    public void updateEntityAfterFallOn(BlockGetter $$0, Entity $$1) {
-        this.bounceUp($$1);
-    }
-
-
-    private void bounceUp(Entity $$0) {
-        Vec3 $$1 = $$0.getDeltaMovement();
-        if ($$1.y < (double)0.0F) {
-            double $$2 = $$0 instanceof LivingEntity ? (double)1.0F : 0.8;
-            if ($$0.isSuppressingBounce()) {
-                // knowing well roundaboutian people, they would report the act of "taking fall damage when sneaking" as a bug
-                // and not as vanilla feature, so instead I am making the bounce reduce significaly if they are sneaking instead...
-                // hopefully nobody reports as a bug as "sneaking makes you bounce less" -_-
-                $$2 *= 0.5f;
-            }
-            $$0.setDeltaMovement($$1.x, -$$1.y * $$2, $$1.z);
-        }
-    }
 
 
     @Override
@@ -117,5 +95,20 @@ public class SlimeBallPuddleBlock extends SlimeBlock {
     @Override
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
+    }
+
+    // removes them after a while
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        if (!level.isClientSide() && !oldState.is(this)) {
+            level.scheduleTick(pos, this, Mth.nextInt(level.random, 200, 160));
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
+        serverLevel.removeBlock(blockPos, false);
     }
 }

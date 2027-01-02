@@ -4,9 +4,11 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.util.MainUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.zetalasis.networking.message.impl.IMessageEvent;
+import net.zetalasis.networking.packet.api.args.s2c.PacketArgsS2C;
 import org.jetbrains.annotations.Nullable;
 
 public class ServerToClientPackets {
+
     public static class S2CPackets implements IMessageEvent {
         public enum MESSAGES {
             Rewind("rewind"),
@@ -39,6 +41,8 @@ public class ServerToClientPackets {
             ByteBundleToClient("byte_bundle_to_client"),
             AddTSEntity("add_ts_entity"),
             RemoveTSEntity("remove_ts_entity"),
+            AddTAEntity("add_ta_entity"),
+            RemoveTAEntity("remove_ta_entity"),
             AddPCEntity("add_pc_entity"),
             RemovePCEntity("remove_pc_entity"),
             ResumeTileEntityTS("resume_tile_ent_ts"),
@@ -76,7 +80,9 @@ public class ServerToClientPackets {
             StartRTZ("start_rtz"),
             UpdateSpinData("update_spin_data"),
             OzonBabyPhantom("ozon_baby_phantom"),
-            UpdateHallowedData("update_hallowed_data");
+            UpdateHallowedData("update_hallowed_data"),
+            CreateDynamicWorld("create_dynamic_world"),
+            DeleteDynamicWorld("delete_dynamic_world");
 
 
 
@@ -93,6 +99,12 @@ public class ServerToClientPackets {
             if (MainUtil.isClient()) {
                 /**Try Power Packet*/
                 ClientUtil.handleGeneralPackets(message,vargs);
+            }
+        }
+        public void INVOKE_2(String message, @Nullable ServerPlayer sender, PacketArgsS2C args, Object... vargs) {
+            if (MainUtil.isClient()) {
+                /**Try Power Packet*/
+                ClientUtil.handleGeneralPackets2(message,args,vargs);
             }
         }
     }

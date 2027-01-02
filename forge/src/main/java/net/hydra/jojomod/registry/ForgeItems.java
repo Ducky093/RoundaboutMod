@@ -564,6 +564,10 @@ public class ForgeItems {
             () -> new BlockItem(ForgeBlocks.MAGICIANS_STATUE_BLOCK.get(),
                     new Item.Properties().stacksTo(1)
             )));
+    public static final RegistryObject<BlockItem> METEORITE_OBELISK_ITEM = addToWIPTab(ITEMS.register("meteorite_obelisk",
+            () -> new BlockItem(ForgeBlocks.METEORITE_OBELISK_BLOCK.get(),
+                    new Item.Properties().stacksTo(1)
+            )));
     public static final RegistryObject<BlockItem> STEREO_ITEM = addToTab(ITEMS.register("stereo",
             () -> new BlockItem(ForgeBlocks.STEREO.get(),
                     new Item.Properties().stacksTo(64)
@@ -959,6 +963,12 @@ public class ForgeItems {
     public static final RegistryObject<Item> MAX_STAND_DISC_C_MOON = addToWIPTab(ITEMS.register(
             "max_c_moon_disc", () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1),
                     new PowersCMoon(null), (StandDiscItem) STAND_DISC_C_MOON.get())));
+
+    public static final RegistryObject<Item> STAND_DISC_MADE_IN_HEAVEN = addToWIPTab(ITEMS.register(
+            "made_in_heaven_disc", () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersMadeInHeaven(null))));
+    public static final RegistryObject<Item> MAX_STAND_DISC_MADE_IN_HEAVEN = addToWIPTab(ITEMS.register(
+            "max_made_in_heaven_disc", () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1),
+                    new PowersMadeInHeaven(null))));
 
     public static final RegistryObject<Item> CURSED_BONE = addToWIPTab(ITEMS.register("cursed_bone",
             () -> new ItemNameBlockItem(ForgeBlocks.CURSED_SAPLING.get(), new Item.Properties())));

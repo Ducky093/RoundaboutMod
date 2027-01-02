@@ -42,6 +42,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation D4C_OLD_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "old_d4c"), "main");
     public static final ModelLayerLocation D4C_OLDER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "older_d4c"), "main");
     public static final ModelLayerLocation D4C_ULTIMATE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ultimate_d4c"), "main");
+    public static final ModelLayerLocation D4C_DG13_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "dg13"), "main");
     public static final ModelLayerLocation KING_CRIMSON_REAPER_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "king_crimson_reaper"), "main");
     public static final ModelLayerLocation THE_WORLD_ULTIMATE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "the_world_ultimate"), "main");
     public static final ModelLayerLocation STAR_PLATINUM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "star_platinum"), "main");
@@ -102,6 +103,7 @@ public class ModEntityRendererClient {
     public static final ModelLayerLocation GOLD_EXPERIENCE_BETA_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_beta"), "main");
     public static final ModelLayerLocation GOLD_EXPERIENCE_REQUIEM_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_requiem"), "main");
     public static final ModelLayerLocation GOLD_EXPERIENCE_REQUIEM_DEIMOS_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_requiem_deimos"), "main");
+    public static final ModelLayerLocation MADE_IN_HEAVEN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "made_in_heaven"), "main");
     public static final ModelLayerLocation GE_BRAMBLE_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ge_bramble"), "main");
     public static final ModelLayerLocation GE_THORN_LAYER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ge_thorn"), "main");
     public static final ModelLayerLocation BALL_BREAKER = new ModelLayerLocation(new ResourceLocation(Roundabout.MOD_ID, "ball_breaker"), "main");

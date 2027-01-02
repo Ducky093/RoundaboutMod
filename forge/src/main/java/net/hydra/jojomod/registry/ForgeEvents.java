@@ -78,6 +78,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.D4C_OLD.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.D4C_OLDER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.D4C_ULTIMATE.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.D4C_DG13.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.KING_CRIMSON_REAPER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.STAR_PLATINUM.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.STAR_PLATINUM_BASEBALL.get(), StandEntity.createStandAttributes().build());
@@ -95,6 +96,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.SOFT_AND_WET_DEBUT.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.SOFT_AND_WET_KILLER_QUEEN.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.KILLER_QUEEN.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.MADE_IN_HEAVEN.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.JUMPIN_JACK_FLASH.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.BLOCK_BOMB.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.CINDERELLA.get(), CinderellaEntity.createStandAttributes().build());
@@ -344,6 +346,7 @@ public class ForgeEvents {
         ModBlocks.WHITE_ALBUM_ICE_WALL_BLOCK = ForgeBlocks.WHITE_ALBUM_ICE_WALL.get();
         ModBlocks.WHITE_ALBUM_ICE_SLAB = ForgeBlocks.WHITE_ALBUM_ICE_SLAB.get();
         ModBlocks.SLIME_PUDDLE_BLOCK = ForgeBlocks.SLIME_PUDDLE_BLOCK.get();
+        ModBlocks.MAGMA_PUDDLE_BLOCK = ForgeBlocks.MAGMA_PUDDLE_BLOCK.get();
         ModBlocks.STICKY_ICE = ForgeBlocks.STICKY_ICE_BLOCK.get();
         ModBlocks.ICE_SPIKE = ForgeBlocks.ICE_SPIKE.get();
         ModBlocks.SHINY_QUARTZ_TILES = ForgeBlocks.SHINY_QUARTZ_TILES.get();
@@ -369,6 +372,7 @@ public class ForgeEvents {
         ModBlocks.BARBED_WIRE_BUNDLE = ForgeBlocks.BARBED_WIRE_BUNDLE.get();
         ModBlocks.GODDESS_STATUE_BLOCK = ForgeBlocks.GODDESS_STATUE_BLOCK.get();
         ModBlocks.MAGICIANS_STATUE_BLOCK = ForgeBlocks.MAGICIANS_STATUE_BLOCK.get();
+        ModBlocks.METEORITE_OBELISK_BLOCK = ForgeBlocks.METEORITE_OBELISK_BLOCK.get();
         ModBlocks.STREET_SIGN_DIO = ForgeBlocks.STREET_SIGN_DIO.get();
         ModBlocks.STREET_SIGN_RIGHT = ForgeBlocks.STREET_SIGN_RIGHT.get();
         ModBlocks.STREET_SIGN_STOP = ForgeBlocks.STREET_SIGN_STOP.get();
@@ -581,6 +585,10 @@ public class ForgeEvents {
         ModItems.STAND_DISC_GREEN_DAY = ForgeItems.STAND_DISC_GREEN_DAY.get();
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_GREEN_DAY.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_GREEN_DAY.get());
         ModItems.MAX_STAND_DISC_GREEN_DAY = ForgeItems.MAX_STAND_DISC_GREEN_DAY.get();
+
+        ModItems.STAND_DISC_MADE_IN_HEAVEN = ForgeItems.STAND_DISC_MADE_IN_HEAVEN.get();
+        ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_MADE_IN_HEAVEN.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_MADE_IN_HEAVEN.get());
+        ModItems.MAX_STAND_DISC_MADE_IN_HEAVEN = ForgeItems.MAX_STAND_DISC_MADE_IN_HEAVEN.get();
 
         ModItems.STAND_DISC_RATT = ForgeItems.STAND_DISC_RATT.get();
         ModItems.MAX_STAND_DISC_RATT = ForgeItems.MAX_STAND_DISC_RATT.get();
@@ -1092,6 +1100,7 @@ public class ForgeEvents {
         ModEntities.D4C_OLD = ForgeEntities.D4C_OLD.get();
         ModEntities.D4C_OLDER = ForgeEntities.D4C_OLDER.get();
         ModEntities.D4C_ULTIMATE = ForgeEntities.D4C_ULTIMATE.get();
+        ModEntities.D4C_DG13 = ForgeEntities.D4C_DG13.get();
         ModEntities.KING_CRIMSON_REAPER = ForgeEntities.KING_CRIMSON_REAPER.get();
         ModEntities.TERRIER_DOG = ForgeEntities.TERRIER_DOG.get();
         ModEntities.FALCON = ForgeEntities.FALCON.get();
@@ -1120,6 +1129,7 @@ public class ForgeEvents {
         ModEntities.SOFT_AND_WET_DEBUT = ForgeEntities.SOFT_AND_WET_DEBUT.get();
         ModEntities.SOFT_AND_WET_KILLER_QUEEN = ForgeEntities.SOFT_AND_WET_KILLER_QUEEN.get();
         ModEntities.KILLER_QUEEN = ForgeEntities.KILLER_QUEEN.get();
+        ModEntities.MADE_IN_HEAVEN = ForgeEntities.MADE_IN_HEAVEN.get();
         ModEntities.JUMPIN_JACK_FLASH = ForgeEntities.JUMPIN_JACK_FLASH.get();
         ModEntities.JJF_PROJECTILE = ForgeEntities.JJF_PROJECTILE.get();
         ModEntities.JJF_GUNPOWDER_CLOUD = ForgeEntities.JJF_GUNPOWDER_CLOUD.get();

@@ -7,8 +7,10 @@ import net.hydra.jojomod.block.*;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.dynamic_dimensions.DimensionUtil;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
+import net.hydra.jojomod.entity.mobs.Butterfly;
 import net.hydra.jojomod.entity.mobs.StrayCatEntity;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
 import net.hydra.jojomod.entity.objects.FallingBannerEntity;
@@ -53,7 +55,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -80,6 +84,8 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -113,6 +119,9 @@ public class PowersD4C extends NewPunchingStand {
     }
 
     public boolean isInSelectionMode = false;
+
+    public D4CCloneEntity lastSwapedClone = null;
+    public int swapedTicks = -1;
 
     public static final byte WORLD_MERGE = 106;
     public static final byte PORTAL = 107;
@@ -707,6 +716,8 @@ public class PowersD4C extends NewPunchingStand {
     @Override
     public void tickPower() {
         super.tickPower();
+        if (swapedTicks > -1) { swapedTicks--; }
+
         if (self.level().isClientSide()){
             if (gtimer > 0){
                 gtimer--;
@@ -971,6 +982,7 @@ public class PowersD4C extends NewPunchingStand {
                         scanBox2,
                         entity ->
                                 entity.isAlive()
+                                        && (entity instanceof Mob || entity instanceof Player)
                                         && entity != self
                                         && PowerTypes.getPlaneOfExisting(entity) == worldId
                                         && !PowerTypes.isNativeToOurWorld(entity)
@@ -1001,6 +1013,7 @@ public class PowersD4C extends NewPunchingStand {
                 scanBox,
                 entity ->
                         entity.isAlive()
+                                && (entity instanceof Mob || entity instanceof Player)
                                 && !(entity instanceof StandEntity)
                                 && !(entity instanceof StrayCatEntity)
                                 && !(entity instanceof CloneEntity)
@@ -1538,6 +1551,11 @@ public class PowersD4C extends NewPunchingStand {
             }
 
         }
+        if (original instanceof Butterfly ogfly
+                && copy instanceof Butterfly copyfly) {
+
+            copyfly.setVariantId(ogfly.getVariant());
+        }
         // Cats
         if (original instanceof Cat originalCat
                 && copy instanceof Cat copyCat) {
@@ -1876,6 +1894,7 @@ public class PowersD4C extends NewPunchingStand {
         if (skin == D4CEntity.OLD){return ModEntities.D4C_OLD.create(this.getSelf().level());}
         if (skin == D4CEntity.OLDER){return ModEntities.D4C_OLDER.create(this.getSelf().level());}
         if (skin == D4CEntity.ULTIMATE){return ModEntities.D4C_ULTIMATE.create(this.getSelf().level());}
+        if (skin == D4CEntity.DG13){return ModEntities.D4C_DG13.create(this.getSelf().level());}
         return ModEntities.D4C.create(this.getSelf().level());
     }
     @Override
@@ -1984,7 +2003,9 @@ public class PowersD4C extends NewPunchingStand {
             return;
         }
         if (canExecuteMoveWithLevel(getDimensionLevel())){
-
+            if (isEligable()) {
+                tryPowerPacket(PowerIndex.POWER_4);
+            }
         }
     }
 
@@ -2119,6 +2140,9 @@ public class PowersD4C extends NewPunchingStand {
     public void taskMinion(D4CCloneEntity d4CCloneEntity){
         if ((MainUtil.getIsGamemodeApproriateForGrief(self))
         || (storedTask != FARMING && storedTask != MINING && storedTask != BUILDING)) {
+            self.setLastHurtMob(null);
+            self.setLastHurtByMob(null);
+            self.setLastHurtByPlayer(null);
             ((StandUser)d4CCloneEntity).roundabout$deeplyRemoveAttackTarget();
             d4CCloneEntity.resetBuildTask();
             d4CCloneEntity.altStartBlockPos = altStartBlockPos;
@@ -2619,6 +2643,9 @@ public class PowersD4C extends NewPunchingStand {
             if (!canSummonClones()){
                 return true;
             }
+        }
+        if (slot == 4 && !isGuarding() && isHoldingSneak()){
+            return super.isAttackIneptVisually(activeP, slot);
         }
 
         boolean dworld = PowerTypes.isInD4CWorld(self);
@@ -3139,6 +3166,9 @@ public class PowersD4C extends NewPunchingStand {
                  } else {
                      cloneInReach.storedTask = WANDER;
                  }
+                self.setLastHurtMob(null);
+                self.setLastHurtByMob(null);
+                self.setLastHurtByPlayer(null);
                 ((StandUser)cloneInReach).roundabout$deeplyRemoveAttackTarget();
             }
         }
@@ -3273,6 +3303,9 @@ public class PowersD4C extends NewPunchingStand {
                 setCooldown(PowerIndex.SKILL_2_SNEAK,length);
                 this.poseStand(OffsetIndex.BEHIND);
                 playStandUserOnlySoundsIfNearby(FUSE, 27, false, false);
+
+                lastSwapedClone = cloneInReach;
+                swapedTicks = 1;
 //                if (Math.random() < 0.5F){
 //                    playSoundsIfNearby(DOJONE, 27, false, true);
 //                } else {
@@ -3316,7 +3349,19 @@ public class PowersD4C extends NewPunchingStand {
                             ), self.getX(),
                             self.getY() + self.getEyeHeight(), self.getZ(),
                             20, 0.3, 0.3, 0.3, 0.3);
-                    self.getActiveEffects().clear();
+
+
+                    List<MobEffectInstance> selfEffects = self.getActiveEffects().stream()
+                            .filter(effect -> effect.getEffect() != ModEffects.IMPRINTING)
+                            .filter(effect -> effect.getEffect() != ModEffects.SWAPPED)
+                            .filter(effect -> effect.getEffect() != ModEffects.INFINITE_SPIN)
+                            .map(MobEffectInstance::new)
+                            .toList();
+
+                    for (MobEffectInstance effect : selfEffects) {
+                        self.removeEffect(effect.getEffect());
+                    }
+
                     if (self instanceof Player pl) {
                         pl.getFoodData().setFoodLevel(20);
                         pl.getFoodData().setSaturation(5.4F);
@@ -3349,6 +3394,8 @@ public class PowersD4C extends NewPunchingStand {
                         setCommandPointsAndUpdate(commandPoints - getSummonCost());
                     }
                     resetCombatState(160);
+                    swapedTicks = 1;
+                    lastSwapedClone = null;
                 }
             }
         }
@@ -3380,6 +3427,13 @@ public class PowersD4C extends NewPunchingStand {
             }
         }
     }
+
+    public int selectedDimension = 1;
+    public void dimensionPortal(){
+        if (self.level() instanceof ServerLevel sl){
+            DimensionUtil.generateD4CWorld(self,selectedDimension);
+        }
+    }
     @Override
     public SoundEvent getPunchLandSound(){
         return ModSounds.D4C_PUNCH_EVENT;
@@ -3409,6 +3463,9 @@ public class PowersD4C extends NewPunchingStand {
             return false;
         } else if (move == PowerIndex.POWER_4_BLOCK) {
             this.switchMinionMode();
+            return false;
+        } else if (move == PowerIndex.POWER_4) {
+            this.dimensionPortal();
             return false;
         } else if (move == PowerIndex.POWER_2_BONUS) {
             this.grabMobIntoWorld();
@@ -3959,6 +4016,7 @@ public class PowersD4C extends NewPunchingStand {
             case D4CEntity.OLD -> "old";
             case D4CEntity.OLDER -> "older";
             case D4CEntity.ULTIMATE -> "ultimate";
+            case D4CEntity.DG13 -> "dg13";
             default -> "base";
         };
     }
@@ -3974,32 +4032,33 @@ public class PowersD4C extends NewPunchingStand {
                 $$1.add(D4CEntity.SPINE);
                 $$1.add(D4CEntity.VELLER);
                 $$1.add(D4CEntity.MELON);
-            } if (Level > 2 || bypass){
                 $$1.add(D4CEntity.PORTAL);
+            } if (Level > 2 || bypass){
                 $$1.add(D4CEntity.BLACK_WHITE);
                 $$1.add(D4CEntity.REVERSE);
                 $$1.add(D4CEntity.CHOCOLATE);
-            } if (Level > 3 || bypass){
                 $$1.add(D4CEntity.DRIPSTONE);
+            } if (Level > 3 || bypass){
                 $$1.add(D4CEntity.FREEZING);
                 $$1.add(D4CEntity.DEPARTURE);
                 $$1.add(D4CEntity.PROMO);
-            } if (Level > 4 || bypass){
                 $$1.add(D4CEntity.KEYHOLDER);
+            } if (Level > 4 || bypass){
                 $$1.add(D4CEntity.EOH_PINK);
                 $$1.add(D4CEntity.EOH_PURPLE);
                 $$1.add(D4CEntity.EOH_YELLOW);
-            } if (Level > 5 || bypass){
                 $$1.add(D4CEntity.CONCEPT_ART);
+            } if (Level > 5 || bypass){
                 $$1.add(D4CEntity.FOUNTAIN_BOY);
                 $$1.add(D4CEntity.CURSED_CARD);
                 $$1.add(D4CEntity.ULTRA_BRAND);
-            } if (Level > 6 || bypass){
                 $$1.add(D4CEntity.INVERSE);
+            } if (Level > 6 || bypass){
                 $$1.add(D4CEntity.GOLDEN);
                 $$1.add(D4CEntity.GOLDEN_V2);
                 $$1.add(D4CEntity.OLD);
                 $$1.add(D4CEntity.OLDER);
+                $$1.add(D4CEntity.DG13);
             } if (((IPlayerEntity)PE).roundabout$getUnlockedBonusSkin() || bypass){
                 $$1.add(D4CEntity.ULTIMATE);
             }
@@ -4066,6 +4125,7 @@ public class PowersD4C extends NewPunchingStand {
             $$0.remove("altBlockY");
             $$0.remove("altBlockZ");
         }
+        $$0.putInt("selectedDimension",selectedDimension);
         $$0.putInt("commandPoints",commandPoints);
         $$0.putBoolean("isInSelectionMode",isInSelectionMode);
     }
@@ -4088,9 +4148,18 @@ public class PowersD4C extends NewPunchingStand {
         if ($$0.contains("commandPoints")) {
             commandPoints = $$0.getInt("commandPoints");
         }
+        if ($$0.contains("selectedDimension")) {
+            selectedDimension = setPresentSelectedDimension($$0.getInt("selectedDimension"));
+        }
 
         isInSelectionMode = $$0.getBoolean("isInSelectionMode");
 
+    }
+    public int getMaxDimensions(){
+        return 3;
+    }
+    public int setPresentSelectedDimension(int selected){
+        return Math.max(Math.min(selected,getMaxDimensions()),1);
     }
 
     @Override
@@ -4142,7 +4211,7 @@ public class PowersD4C extends NewPunchingStand {
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+80,0, "ability.roundabout.select_all",
                 "instruction.roundabout.press_skill_select", StandIcons.D4C_SELECT_ALL,3,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+99,0, "ability.roundabout.mining",
-                "instruction.roundabout.press_skill_select", StandIcons.D4C_MINING,0,level,bypas));
+                "instruction.roundabout.passive", StandIcons.D4C_MINING,0,level,bypas));
         $$1.add(drawSingleGUIIcon(context,18,leftPos+153+startPos,topPos+118,getCloneCommandLevel(), "ability.roundabout.mining",
                 "instruction.roundabout.press_skill_block", StandIcons.D4C_CLONE_COMMAND_STOP,0,level,bypas));
 

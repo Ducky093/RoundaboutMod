@@ -14,6 +14,7 @@ import net.hydra.jojomod.client.gui.diverdown.*;
 import net.hydra.jojomod.client.models.layers.anubis.AnubisLayer;
 import net.hydra.jojomod.client.models.visages.parts.FirstPersonArmsModel;
 import net.hydra.jojomod.client.models.visages.parts.FirstPersonArmsSlimModel;
+import net.hydra.jojomod.dynamic_dimensions.impl.RegistryUtil;
 import net.hydra.jojomod.entity.BlockWallEntity;
 import net.hydra.jojomod.entity.KingCrimsonProjectionEntity;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerAmbientSound;
@@ -69,7 +70,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -112,10 +117,12 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.zetalasis.networking.packet.api.IClientNetworking;
+import net.zetalasis.networking.packet.api.args.s2c.PacketArgsS2C;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -723,7 +730,29 @@ public class ClientUtil {
     public static boolean renderBloodMeter(){
         return renderBloodTicks > 0;
     }
+    public static void handleGeneralPackets2(String message, PacketArgsS2C args, Object... vargs) {
+        handleGeneralPackets(message,vargs);
+        Minecraft instance = Minecraft.getInstance();
+        Player player = instance.player;
 
+        instance.execute(() -> {
+            if (player != null) {
+                if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.CreateDynamicWorld.value)) {
+                    ResourceLocation id = (ResourceLocation) vargs[0];
+                    int rawId = (int) vargs[1];
+                    CompoundTag nbt = (CompoundTag) vargs[2];
+                    DimensionType type = DimensionType.DIRECT_CODEC.decode(NbtOps.INSTANCE, nbt).get().orThrow().getFirst();
+                    RegistryUtil.registerUnfreezeExact(args.handler.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE), rawId, id, type);
+                    args.handler.levels().add(ResourceKey.create(Registries.DIMENSION, id));
+                }
+                else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.DeleteDynamicWorld.value)) {
+                    ResourceLocation id = (ResourceLocation) vargs[0];
+                    RegistryUtil.unregister(args.handler.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE), id);
+                    args.handler.levels().remove(ResourceKey.create(Registries.DIMENSION, id));
+                }
+            }}
+        );
+    }
     public static void handleGeneralPackets(String message, Object... vargs) {
         Minecraft instance = Minecraft.getInstance();
         Player player = instance.player;
@@ -933,6 +962,17 @@ public class ClientUtil {
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.RemoveTSEntity.value)) {
                     int entityID = (int) vargs[0];
                     ClientUtil.processTSRemovePacket(entityID);
+                } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.AddTAEntity.value)) {
+                    int entityID = (int) vargs[0];
+                    double x = (double) vargs[1];
+                    double y = (double) vargs[2];
+                    double z = (double) vargs[3];
+                    double range = (double) vargs[4];
+                    int type = (int) vargs[5];
+                    ClientUtil.handleTimeAcceleratingEntityPacket(entityID,x,y,z,range,type);
+                } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.RemoveTAEntity.value)) {
+                    int entityID = (int) vargs[0];
+                    ClientUtil.processTARemovePacket(entityID);
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.AddPCEntity.value)) {
                     int entityID = (int) vargs[0];
                     double x = (double) vargs[1];
@@ -1461,7 +1501,6 @@ public class ClientUtil {
             }
         } else if (context == PacketDataIndex.S2C_TUSK_DEATH_TARGET_SYNC) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersTusk PT) {
-                Roundabout.LOGGER.info(""+player.level().getEntity(data));
                 PT.deathTarget = player.level().getEntity(data);
             }
         } else if (context == PacketDataIndex.S2C_KN_SYNC_SMELL_ENTITY) {
@@ -1614,6 +1653,11 @@ public class ClientUtil {
                 return false;
             }
         }
+        return false;
+    }
+
+    public static boolean isSpecialPilot(Player player) {
+
         return false;
     }
 
@@ -2405,6 +2449,19 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             ((TimeStop) player.level()).processTSRemovePacket(entityID);
+        }
+    }
+    public static void handleTimeAcceleratingEntityPacket(int timeStoppingEntity, double x, double y, double z, double range, int type){
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            //((TimeStop) player.level()).processTSPacket(timeStoppingEntity,x,y,z,range,duration,maxDuration);
+        }
+    }
+
+    public static void processTARemovePacket(int entityID){
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            //((TimeStop) player.level()).processTSRemovePacket(entityID);
         }
     }
 
@@ -3451,5 +3508,11 @@ public class ClientUtil {
                     state, blockCenter, scattered, sx, sy, sz, light
             ));
         }
+    }
+
+    /// To be used with AbilityScapeBasis.zoomMod(). It allows the zoom mod to ignore the accessibility setting
+    public static float negateFovScale(float value) {
+        double scale = Minecraft.getInstance().options.fovEffectScale().get();
+        return (value-1)/(float)scale+1;
     }
 }

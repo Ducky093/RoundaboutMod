@@ -8,6 +8,7 @@ import net.hydra.jojomod.networking.ServerToClientPackets;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -369,6 +370,30 @@ public class S2CPacketUtil {
             );
         }
     }
+    /// For made in heaven
+    public static void addTAEntity(Player player, int entityID, double x, double y, double z, double range,
+                                   int type){
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.AddTAEntity.value,
+                    entityID,
+                    x,
+                    y,
+                    z,
+                    range,
+                    type
+            );
+        }
+    }
+    public static void removeTAEntity(Player player, int entityID){
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.RemoveTAEntity.value,
+                    entityID
+            );
+        }
+    }
+
     public static void addPCEntity(Player player, int entityID, double x, double y, double z, double range,
                                    byte context){
         if (player instanceof ServerPlayer SP) {
@@ -629,6 +654,24 @@ public class S2CPacketUtil {
             ModMessageEvents.sendToPlayer(SP,
                     ServerToClientPackets.S2CPackets.MESSAGES.UpdateHallowedData.value,
                     data.corpsePartsMask
+            );
+        }
+    }
+    public static void createDynamicWorld(Player player,ResourceLocation rl, int integ, CompoundTag nbt) {
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.CreateDynamicWorld.value,
+                    rl,
+                    integ,
+                    nbt
+            );
+        }
+    }
+    public static void deleteDynamicWorld(Player player, ResourceLocation rec) {
+        if (player instanceof ServerPlayer SP) {
+            ModMessageEvents.sendToPlayer(SP,
+                    ServerToClientPackets.S2CPackets.MESSAGES.DeleteDynamicWorld.value,
+                    rec
             );
         }
     }
